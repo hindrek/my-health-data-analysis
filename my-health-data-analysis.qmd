@@ -1,0 +1,49 @@
+---
+title: "My Health Data Analysis"
+author: "Hindrek Teder"
+date: last-modified
+title-block-banner: true
+number-sections: true
+toc: true
+code-fold: true
+warning: false
+embed-resources: true
+---
+
+```{r}
+library(fs)
+library(readr)
+library(janitor)
+library(dplyr)
+library(xts)
+library(dygraphs)
+```
+
+## Data
+
+My personal health data was exported from Garmin Connect website.
+
+```{r}
+raw_data <- dir_ls("data/", regex = "Sleep_4weeks_.*\\.csv") |>
+  read_csv(na = "--")
+```
+
+```{r}
+data <- raw_data |>
+  clean_names() |>
+  rename(
+    date = sleep_score_4_weeks,
+    hrv = hrv_status
+  )
+```
+
+## Visualisation
+
+```{r}
+data |>
+  select(date, hrv, respiration) |>
+  as.xts() |>
+  dygraph(main = "My Health Metrics") |>
+  dySeries("hrv", label = "HRV", axis = "y") |>
+  dySeries("respiration", axis = "y2")
+```
